@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>balance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0f0e13;
+    --panel:#17151d;
+    --panel-2:#1e1b26;
+    --line:#2b2733;
+    --text:#ece9f2;
+    --muted:#8b859a;
+    --lilac:#b9a4e8;
+    --lilac-dim:#5f5478;
+    --good:#8fd6a8;
+    --bad:#ef5b5b;
+    --teal:#4fc3bb;
+    --teal-muted:#3d7d79;
+    --teal-dark:#0d2b29;
+    --grey-bar:#5a5568;
+    --lightblue:#8fc9e8;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Space Grotesk',sans-serif;
+    min-height:100vh;
+    padding:28px 18px 60px;
+  }
+  .wrap{max-width:520px;margin:0 auto;}
+  header{margin-bottom:28px;}
+  .eyebrow{
+    font-family:'Space Mono',monospace;
+    font-size:12px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--lilac-dim);
+    margin-bottom:6px;
+  }
+  h1{
+    font-size:28px;
+    font-weight:700;
+    margin:0;
+    letter-spacing:-0.01em;
+  }
+  .sub{color:var(--muted);font-size:14px;margin-top:6px;}
+
+  .card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:20px;
+    margin-bottom:16px;
+  }
+
+  .date-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:16px;
+  }
+  .date-row input[type=date]{
+    background:transparent;
+    border:none;
+    color:var(--text);
+    font-family:'Space Mono',monospace;
+    font-size:14px;
+  }
+  .nav-btn{
+    background:var(--panel-2);
+    border:1px solid var(--line);
+    color:var(--muted);
+    border-radius:8px;
+    width:30px;height:30px;
+    font-size:14px;
+    cursor:pointer;
+  }
+  .nav-btn:hover{color:var(--lilac);border-color:var(--lilac-dim);}
+
+  .input-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+    margin-bottom:16px;
+  }
+  .field label{
+    display:block;
+    font-family:'Space Mono',monospace;
+    font-size:11px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin-bottom:8px;
+  }
+  .field input{
+    width:100%;
+    background:var(--panel-2);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:12px;
+    color:var(--text);
+    font-family:'Space Mono',monospace;
+    font-size:18px;
+  }
+  .field input:focus{outline:none;border-color:var(--lilac);}
+
+  .balance-row{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    padding-top:14px;
+    border-top:1px dashed var(--line);
+  }
+  .balance-label{font-size:12px;color:var(--muted);font-family:'Space Mono',monospace;text-transform:uppercase;letter-spacing:0.08em;}
+  .balance-value{font-family:'Space Mono',monospace;font-size:22px;font-weight:700;}
+  .balance-value.deficit{color:var(--good);}
+  .balance-value.surplus{color:var(--bad);}
+  .balance-value.flat{color:var(--muted);}
+  .balance-value.under{color:var(--lightblue);}
+  .balance-value.in-range{color:var(--good);}
+  .balance-value.over{color:var(--bad);}
+
+  .stats-grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:10px;
+    margin-bottom:16px;
+  }
+  .stat{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:14px 12px;
+    text-align:center;
+  }
+  .stat-value{font-family:'Space Mono',monospace;font-size:18px;font-weight:700;}
+  .stat-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;margin-top:4px;}
+
+  .chart-card{
+    padding:20px 16px 12px;
+  }
+  .chart-title{
+    font-family:'Space Mono',monospace;
+    font-size:12px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin-bottom:14px;
+  }
+  .legend{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    margin-bottom:16px;
+  }
+  .legend-group{
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .legend-title{
+    font-family:'Space Mono',monospace;
+    font-size:10px;
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    color:var(--lilac-dim);
+    width:56px;
+    flex-shrink:0;
+  }
+  .legend-items{
+    display:flex;
+    gap:14px;
+    flex-wrap:wrap;
+  }
+  .legend-item{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    font-family:'Space Mono',monospace;
+    font-size:11px;
+    color:var(--muted);
+  }
+  .legend-item i{width:9px;height:9px;border-radius:2px;flex-shrink:0;}
+  svg{display:block;width:100%;height:auto;}
+  .chart-viewport{overflow:hidden;position:relative;touch-action:pan-y;}
+  .chart-track{display:flex;width:300%;will-change:transform;}
+  .chart-panel{flex:0 0 33.3333%;width:33.3333%;box-sizing:border-box;padding:0 1px;}
+  .grid-line{stroke:var(--line);stroke-width:1;}
+  .bar-burned{fill:var(--grey-bar);}
+  .bar-lightblue{fill:var(--lightblue);}
+  .bar-green{fill:var(--good);}
+  .bar-red{fill:var(--bad);}
+  .day-label{
+    fill:var(--muted);
+    font-family:'Space Mono',monospace;
+    font-size:9px;
+  }
+  .empty-note{
+    color:var(--muted);
+    font-size:13px;
+    text-align:center;
+    padding:20px 0;
+  }
+
+  .week-header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    color:#17151d;
+    padding:8px 12px;
+    border-radius:8px;
+    font-family:'Space Mono',monospace;
+    font-size:11px;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:0.04em;
+    margin:14px 0 8px;
+  }
+  .week-header.under{background:var(--lightblue);}
+  .week-header.in-range{background:var(--good);}
+  .week-header.over{background:var(--bad);}
+  .week-header:first-child{margin-top:0;}
+
+  .log-list{display:flex;flex-direction:column;gap:8px;}
+  .log-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:10px 12px;
+    background:var(--panel-2);
+    border-radius:10px;
+    font-family:'Space Mono',monospace;
+    font-size:12px;
+  }
+  .log-date{color:var(--muted);}
+  .log-nums{color:var(--text);}
+  .log-bal{font-weight:700;}
+
+  footer{
+    text-align:center;
+    color:var(--lilac-dim);
+    font-family:'Space Mono',monospace;
+    font-size:11px;
+    margin-top:30px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">calories in / calories out</div>
+    <h1>balance</h1>
+  </header>
+
+  <div class="card chart-card">
+    <div class="chart-title" id="chartWeekLabel" style="text-align:center;">this week</div>
+    <div class="legend">
+      <div class="legend-group">
+        <span class="legend-title">cals out</span>
+        <div class="legend-items">
+          <span class="legend-item"><i style="background:var(--grey-bar);"></i></span>
+        </div>
+      </div>
+      <div class="legend-group">
+        <span class="legend-title">cals in</span>
+        <div class="legend-items">
+          <span class="legend-item"><i style="background:var(--lightblue);"></i>under</span>
+          <span class="legend-item"><i style="background:var(--good);"></i>in range</span>
+          <span class="legend-item"><i style="background:var(--bad);"></i>over</span>
+        </div>
+      </div>
+    </div>
+    <div class="chart-viewport" id="chartViewport">
+      <div class="chart-track" id="chartTrack">
+        <div class="chart-panel" id="panelPrev"></div>
+        <div class="chart-panel" id="panelCurrent"></div>
+        <div class="chart-panel" id="panelNext"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="date-row">
+      <button class="nav-btn" id="prevDay">‹</button>
+      <input type="date" id="dateInput">
+      <button class="nav-btn" id="nextDay">›</button>
+    </div>
+    <div class="input-grid">
+      <div class="field">
+        <label>eaten (kcal)</label>
+        <input type="number" id="eatenInput" inputmode="numeric" placeholder="0">
+      </div>
+      <div class="field">
+        <label>burned (kcal)</label>
+        <input type="number" id="burnedInput" inputmode="numeric" placeholder="0">
+      </div>
+    </div>
+    <div class="balance-row">
+      <span class="balance-label">balance</span>
+      <span class="balance-value flat" id="balanceValue">—</span>
+    </div>
+  </div>
+
+  <footer>one day at a time — pippa</footer>
+</div>
+
+<script>
+const STORAGE_KEY = 'balance-tracker-entries';
+
+function loadEntries(){
+  try{ return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; }
+  catch(e){ return {}; }
+}
+function saveEntries(entries){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+}
+function formatLocalDate(d){
+  const yyyy = d.getFullYear();
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  return `${yyyy}-${mm}-${dd}`;
+}
+function todayStr(){
+  return formatLocalDate(new Date());
+}
+function shiftDate(dateStr, days){
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const dt = new Date(y, m - 1, d);
+  dt.setDate(dt.getDate() + days);
+  return formatLocalDate(dt);
+}
+function fmtDayLabel(dateStr){
+  const d = new Date(dateStr + 'T00:00:00');
+  return d.toLocaleDateString('en-GB', {weekday:'short'}).slice(0,2);
+}
+
+let entries = loadEntries();
+let currentDate = todayStr();
+
+const dateInput = document.getElementById('dateInput');
+const eatenInput = document.getElementById('eatenInput');
+const burnedInput = document.getElementById('burnedInput');
+const balanceValue = document.getElementById('balanceValue');
+
+function renderDayForm(){
+  dateInput.value = currentDate;
+  const e = entries[currentDate] || {};
+  eatenInput.value = e.eaten ?? '';
+  burnedInput.value = e.burned ?? '';
+  updateBalanceDisplay();
+}
+
+function updateBalanceDisplay(){
+  const eaten = parseFloat(eatenInput.value);
+  const burned = parseFloat(burnedInput.value);
+  if(isNaN(eaten) || isNaN(burned)){
+    balanceValue.textContent = '—';
+    balanceValue.className = 'balance-value flat';
+    return;
+  }
+  const bal = eaten - burned;
+  const sign = bal > 0 ? '+' : '';
+  balanceValue.textContent = `${sign}${bal} kcal`;
+  balanceValue.className = 'balance-value ' + (bal < 0 ? 'deficit' : bal > 0 ? 'surplus' : 'flat');
+}
+
+function persistCurrentInputs(){
+  const eaten = eatenInput.value === '' ? null : parseFloat(eatenInput.value);
+  const burned = burnedInput.value === '' ? null : parseFloat(burnedInput.value);
+  if(eaten === null && burned === null){
+    delete entries[currentDate];
+  } else {
+    entries[currentDate] = { eaten: eaten ?? 0, burned: burned ?? 0 };
+  }
+  saveEntries(entries);
+  renderChart();
+}
+
+eatenInput.addEventListener('input', () => { updateBalanceDisplay(); persistCurrentInputs(); });
+burnedInput.addEventListener('input', () => { updateBalanceDisplay(); persistCurrentInputs(); });
+
+dateInput.addEventListener('change', () => {
+  currentDate = dateInput.value || todayStr();
+  renderDayForm();
+});
+document.getElementById('prevDay').addEventListener('click', () => {
+  currentDate = shiftDate(currentDate, -1);
+  renderDayForm();
+});
+document.getElementById('nextDay').addEventListener('click', () => {
+  currentDate = shiftDate(currentDate, 1);
+  renderDayForm();
+});
+
+function eatenBarClass(eaten, burned){
+  const diff = eaten - burned;
+  if(diff <= -50) return 'bar-lightblue';
+  if(diff >= 50) return 'bar-red';
+  return 'bar-green';
+}
+
+function getSunday(dateStr){
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const dt = new Date(y, m - 1, d);
+  dt.setDate(dt.getDate() - dt.getDay());
+  return formatLocalDate(dt);
+}
+
+let chartWeekStart = getSunday(todayStr());
+
+function weekLabelFor(weekStart){
+  const thisSunday = getSunday(todayStr());
+  const lastSunday = shiftDate(thisSunday, -7);
+  const dateRange = `${fmtDate(weekStart)} – ${fmtDate(shiftDate(weekStart, 6))}`;
+  if(weekStart === thisSunday) return `This week · ${dateRange}`;
+  if(weekStart === lastSunday) return `Last week · ${dateRange}`;
+  return dateRange;
+}
+
+function buildWeekPanel(weekStart){
+  const days = [];
+  for(let i = 0; i < 7; i++){
+    days.push(shiftDate(weekStart, i));
+  }
+  const dayEntries = days.map(d => entries[d] || null);
+  const known = dayEntries.filter(e => e !== null);
+
+  if(known.length === 0){
+    return '<div class="empty-note">log a day this week to see the chart</div>';
+  }
+
+  const maxVal = Math.max(1800, ...known.map(e => Math.max(e.eaten, e.burned)));
+  const width = 500, height = 280;
+  const padTop = 16, padBottom = 24, padSide = 8;
+  const groupGap = 10;
+  const barGapInner = 1.5;
+  const barWidthFraction = 0.225;
+  const groupWidth = (width - padSide*2 - groupGap*(days.length-1)) / days.length;
+  const barWidth = groupWidth * barWidthFraction;
+  const pairWidth = barWidth * 2 + barGapInner;
+  const pairOffset = (groupWidth - pairWidth) / 2;
+  const chartHeight = height - padTop - padBottom;
+  const scale = chartHeight / maxVal;
+  const baseline = height - padBottom;
+
+  let bars = '';
+  let gridLines = '';
+  [0.25, 0.5, 0.75].forEach(f => {
+    const y = baseline - chartHeight * f;
+    gridLines += `<line class="grid-line" x1="${padSide}" y1="${y}" x2="${width-padSide}" y2="${y}"></line>`;
+  });
+
+  days.forEach((d, i) => {
+    const gx = padSide + i * (groupWidth + groupGap);
+    const e = dayEntries[i];
+    if(e !== null){
+      const burnedH = Math.max(e.burned * scale, 1.5);
+      const eatenH = Math.max(e.eaten * scale, 1.5);
+      const eatenCls = eatenBarClass(e.eaten, e.burned);
+      const burnedX = gx + pairOffset;
+      const eatenX = burnedX + barWidth + barGapInner;
+      bars += `<rect class="bar-burned" x="${burnedX}" y="${baseline - burnedH}" width="${barWidth}" height="${burnedH}" rx="2"></rect>`;
+      bars += `<rect class="${eatenCls}" x="${eatenX}" y="${baseline - eatenH}" width="${barWidth}" height="${eatenH}" rx="2"></rect>`;
+    }
+    bars += `<text class="day-label" x="${gx + groupWidth/2}" y="${height - 4}" text-anchor="middle">${fmtDayLabel(d)}</text>`;
+  });
+
+  return `
+  <svg viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">
+    ${gridLines}
+    ${bars}
+  </svg>`;
+}
+
+const chartViewport = document.getElementById('chartViewport');
+const chartTrack = document.getElementById('chartTrack');
+const panelPrev = document.getElementById('panelPrev');
+const panelCurrent = document.getElementById('panelCurrent');
+const panelNext = document.getElementById('panelNext');
+
+function setTrackX(px, animate){
+  chartTrack.style.transition = animate ? 'transform 0.28s cubic-bezier(0.22,0.61,0.36,1)' : 'none';
+  chartTrack.style.transform = `translateX(${px}px)`;
+}
+
+function renderChart(){
+  document.getElementById('chartWeekLabel').textContent = weekLabelFor(chartWeekStart);
+  panelPrev.innerHTML = buildWeekPanel(shiftDate(chartWeekStart, -7));
+  panelCurrent.innerHTML = buildWeekPanel(chartWeekStart);
+  panelNext.innerHTML = buildWeekPanel(shiftDate(chartWeekStart, 7));
+  const vw = chartViewport.clientWidth;
+  setTrackX(-vw, false);
+}
+
+function goToWeek(direction, animate){
+  // direction: -1 for previous, 1 for next
+  const vw = chartViewport.clientWidth;
+  const targetX = direction === 1 ? -2 * vw : 0;
+  if(!animate){
+    chartWeekStart = shiftDate(chartWeekStart, 7 * direction);
+    renderChart();
+    return;
+  }
+  setTrackX(targetX, true);
+  const onEnd = () => {
+    chartTrack.removeEventListener('transitionend', onEnd);
+    chartWeekStart = shiftDate(chartWeekStart, 7 * direction);
+    renderChart();
+  };
+  chartTrack.addEventListener('transitionend', onEnd);
+}
+
+function snapBack(){
+  const vw = chartViewport.clientWidth;
+  setTrackX(-vw, true);
+}
+
+(function setupSwipe(){
+  let startX = 0, startY = 0, dragging = false, dx = 0, vw = 0, axisLocked = null;
+
+  chartViewport.addEventListener('touchstart', (e) => {
+    if(e.touches.length !== 1) return;
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+    dx = 0;
+    axisLocked = null;
+    vw = chartViewport.clientWidth;
+    dragging = true;
+  }, { passive: true });
+
+  chartViewport.addEventListener('touchmove', (e) => {
+    if(!dragging) return;
+    const curX = e.touches[0].clientX;
+    const curY = e.touches[0].clientY;
+    const moveX = curX - startX;
+    const moveY = curY - startY;
+    if(axisLocked === null && (Math.abs(moveX) > 6 || Math.abs(moveY) > 6)){
+      axisLocked = Math.abs(moveX) > Math.abs(moveY) ? 'x' : 'y';
+    }
+    if(axisLocked === 'x'){
+      dx = moveX;
+      setTrackX(-vw + dx, false);
+    }
+  }, { passive: true });
+
+  chartViewport.addEventListener('touchend', () => {
+    if(!dragging) return;
+    dragging = false;
+    if(axisLocked !== 'x'){ return; }
+    const threshold = Math.min(70, vw * 0.16);
+    if(dx <= -threshold){
+      goToWeek(1, true);
+    } else if(dx >= threshold){
+      goToWeek(-1, true);
+    } else {
+      snapBack();
+    }
+    dx = 0;
+  }, { passive: true });
+})();
+
+window.addEventListener('resize', () => setTrackX(-chartViewport.clientWidth, false));
+
+function fmtDate(dateStr){
+  const d = new Date(dateStr + 'T00:00:00');
+  return d.toLocaleDateString('en-GB', {day:'numeric', month:'short'});
+}
+
+renderDayForm();
+renderChart();
+</script>
+</body>
+</html>
